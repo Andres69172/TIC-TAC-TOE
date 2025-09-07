@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tres en Raya - Tic Tac Toe</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+            text-align: center;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 20px;
+            transition: color 0.3s ease;
+        }
+        h1:hover {
+            color: #3498db;
+        }
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-gap: 10px;
+            margin: 20px auto;
+            max-width: 300px;
+        }
+        .cell {
+            width: 90px;
+            height: 90px;
+            background-color: #f0f0f0;
+            border: 2px solid #3498db;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .cell:hover {
+            background-color: #e0e0e0;
+        }
+        .cell.x {
+            color: #e74c3c;
+        }
+        .cell.o {
+            color: #3498db;
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .status {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 15px 0;
+            padding: 10px;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 id="titulo">Tres en Raya</h1>
+        
+        <div class="status" id="status">¡Comienza el juego! Turno de X</div>
+        
+        <div class="game-board" id="gameBoard">
+            <div class="cell" data-index="0"></div>
+            <div class="cell" data-index="1"></div>
+            <div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div>
+            <div class="cell" data-index="4"></div>
+            <div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div>
+            <div class="cell" data-index="7"></div>
+            <div class="cell" data-index="8"></div>
+        </div>
+        
+        <div class="controls">
+            <button id="btnReiniciar">Reiniciar Juego</button>
+        </div>
+    </div>
+
+    <script>
+        // Seleccionar elementos del DOM
+        const miTitulo = document.getElementById('titulo');
+        const statusElement = document.getElementById('status');
+        const gameBoard = document.getElementById('gameBoard');
+        const cells = document.querySelectorAll('.cell');
+        const btnReiniciar = document.getElementById('btnReiniciar');
+
+        
+        // Variables del juego
+        let currentPlayer = 'X';
+        let gameState = ['', '', '', '', '', '', '', '', ''];
+        let gameActive = true;
+        
+        // Combinaciones ganadoras (índices del tablero)
+        const winningCombinations = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // filas
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // columnas
+            [0, 4, 8], [2, 4, 6]             // diagonales
+        ];
+        
+        // Inicializar el juego
+        initGame();
+        
+        function initGame() {
+            cells.forEach(cell => {
+                cell.addEventListener('click', cellClicked);
+                cell.textContent = '';
+                cell.classList.remove('x', 'o');
+            });
+            
+            currentPlayer = 'X';
+            gameState = ['', '', '', '', '', '', '', '', ''];
+            gameActive = true;
+            statusElement.textContent = `¡Comienza el juego! Turno de ${currentPlayer}`;
+            
+            // Cambiar color del título aleatoriamente
+            const colors = ['#3498db', '#e74c3c', '#2ecc71', '#f39c12', '#9b59b6'];
+            miTitulo.style.color = colors[Math.floor(Math.random() * colors.length)];
+        }
+        
+        function cellClicked() {
+            const cellIndex = parseInt(this.getAttribute('data-index'));
+            
+            // Verificar si la celda ya está ocupada o el juego ha terminado
+            if (gameState[cellIndex] !== '' || !gameActive) {
+                return;
+            }
+            
+            // Actualizar el estado del juego
+            gameState[cellIndex] = currentPlayer;
+            this.textContent = currentPlayer;
+            this.classList.add(currentPlayer.toLowerCase());
+            
+            // Verificar si hay un ganador
+            checkResult();
+        }
+        
+        function checkResult() {
+            let roundWon = false;
+            
+            // Verificar combinaciones ganadoras
+            for (let i = 0; i < winningCombinations.length; i++) {
+                const [a, b, c] = winningCombinations[i];
+                if (gameState[a] === '' || gameState[b] === '' || gameState[c] === '') {
+                    continue;
+                }
+                if (gameState[a] === gameState[b] && gameState[b] === gameState[c]) {
+                    roundWon = true;
+                    break;
+                }
+            }
+            
+            // Si hay un ganador
+            if (roundWon) {
+                statusElement.textContent = `¡Jugador ${currentPlayer} ha ganado!`;
+                gameActive = false;
+                return;
+            }
+            
+            // Verificar si hay empate
+            let roundDraw = !gameState.includes('');
+            if (roundDraw) {
+                statusElement.textContent = '¡Empate!';
+                gameActive = false;
+                return;
+            }
+            
+            // Cambiar de jugador
+            currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+            statusElement.textContent = `Turno del jugador ${currentPlayer}`;
+        }
+        
+        // Reiniciar el juego
+        btnReiniciar.addEventListener('click', initGame);
+        
+
+        
+        // Mensaje de bienvenida en la consola
+        console.log('Juego de Tres en Raya inicializado correctamente');
+    </script>
+</body>
+</html>
